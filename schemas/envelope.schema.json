@@ -36,7 +36,8 @@
             }
           },
           "ignored": { "type": "array", "items": { "type": "string" } },
-          "text":    { "type": "string" }
+          "text":    { "type": "string", "description": "適用の内容を言葉にした一文。UTF-8 で、言語は定めない" },
+          "lang":    { "type": "string", "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$", "description": "text の言語タグ（BCP 47、例 ja・en）。任意（draft・変更あり）" }
         },
         "required": ["applied", "adjustments", "text"]
       }
