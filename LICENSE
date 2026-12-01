@@ -1,0 +1,25 @@
+このリポジトリの中身は、種類ごとに次のライセンスで提供します。
+
+1. 文書（CONNECTION-SPEC.md、README.md ほか、schemas/ と examples/ 以外の文章）
+   Creative Commons Attribution 4.0 International (CC BY 4.0)
+   https://creativecommons.org/licenses/by/4.0/legalcode
+
+2. スキーマと例（schemas/ と examples/ の中のファイル）
+   CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+「ヨリシロ」の名前とロゴは、上のどのライセンスの対象にも含みません。
+
+---
+
+The contents of this repository are licensed by type:
+
+1. Documents (CONNECTION-SPEC.md, README.md and other text outside schemas/ and examples/):
+   Creative Commons Attribution 4.0 International (CC BY 4.0)
+   https://creativecommons.org/licenses/by/4.0/legalcode
+
+2. Schemas and examples (files under schemas/ and examples/):
+   CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+The name "ヨリシロ" (Yorishiro) and its logo are not licensed under any of the above.

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:yorishiro:spec:v0.1:contact-event",
+  "x-yorishiro-spec-version": "0.1",
+  "title": "ヨリシロ 接触イベント（v0.1 想定仕様・叩き台）",
+  "description": "体から LLM へ届ける接触イベント（接続仕様 §3）。配送するときは封筒 {type: contact, seq, event} の event に入る。知らない項目は受け手が無視する（後方互換の追加のため additionalProperties は許す）。数値の範囲は draft・変更あり。",
+  "type": "object",
+  "properties": {
+    "v":             { "const": 1, "description": "イベントの形の版" },
+    "id":            { "type": "string", "minLength": 1, "description": "接触ごとの識別子。start/continue/end で同じ値" },
+    "phase":         { "enum": ["start", "continue", "end"] },
+    "part":          { "enum": ["head", "face", "shoulder", "hand", "arm", "chest", "back", "leg"] },
+    "side":          { "enum": ["l", "r"], "description": "アバター自身から見た左右。左右のない部位や区別しないときは省く" },
+    "kind":          { "enum": ["tap", "stroke", "hold", "grasp"], "description": "start では省く。continue/end では必須" },
+    "intensity":     { "type": "number", "minimum": 0, "maximum": 1, "description": "接触の強さの近似（draft・変更あり）" },
+    "duration_ms":   { "type": "number", "minimum": 0 },
+    "t_ms":          { "type": "integer", "minimum": 0, "description": "体の時計での時刻（ミリ秒）" },
+    "window_ms":     { "type": "integer", "minimum": 0, "description": "continue だけ" },
+    "intensity_max": { "type": "number", "minimum": 0, "maximum": 1, "description": "continue だけ" },
+    "travel_m":      { "type": "number", "minimum": 0, "description": "continue だけ" },
+    "actor":         { "type": "string", "minLength": 1, "description": "出来事を起こした者の役割。ユーザーの接触では user" },
+    "user_id":       { "type": "string", "pattern": "^[a-z0-9_-]{1,32}$", "description": "その場の人の id。無ければ既定の 1 人。予約値 unknown（形は draft・変更あり）" },
+    "text":          { "type": "string", "minLength": 1, "description": "LLM 向けの日本語の一文" }
+  },
+  "required": ["v", "id", "phase", "part", "intensity", "duration_ms", "t_ms", "actor", "text"],
+  "allOf": [
+    {
+      "if":   { "properties": { "phase": { "const": "start" } }, "required": ["phase"] },
+      "then": { "not": { "required": ["kind"] }, "properties": { "duration_ms": { "const": 0 } } },
+      "else": { "required": ["kind"] }
+    },
+    {
+      "if":   { "properties": { "phase": { "const": "continue" } }, "required": ["phase"] },
+      "else": {
+        "not": {
+          "anyOf": [
+            { "required": ["window_ms"] },
+            { "required": ["intensity_max"] },
+            { "required": ["travel_m"] }
+          ]
+        }
+      }
+    }
+  ]
+}

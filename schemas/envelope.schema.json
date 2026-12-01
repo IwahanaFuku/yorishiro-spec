@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:yorishiro:spec:v0.1:envelope",
+  "x-yorishiro-spec-version": "0.1",
+  "title": "ヨリシロ メッセージの封筒（v0.1 想定仕様・叩き台）",
+  "description": "LLM と体のあいだのメッセージの封筒（接続仕様 §6）。v0.1 では骨組みだけを定める：すべてのメッセージに共通の項目（仕様の版 spec と type）と、emotion・apply_result・contact・ack・error の形。それ以外の種別は共通の項目だけを確かめ、中身は v0.x の改訂で足す。",
+  "type": "object",
+  "properties": {
+    "spec": { "type": "string", "pattern": "^0\\.[0-9]+$", "description": "送り手が従う接続仕様の版（\"0.1\" など）。v0.x の間は 0.x の形。すべてのメッセージが持つ（draft・変更あり）" },
+    "type": { "type": "string", "minLength": 1, "description": "メッセージの種別" },
+    "id":   { "type": "string", "minLength": 1, "description": "送り手が振る識別子" },
+    "ref":  { "type": ["string", "null"], "description": "即答が元のメッセージの id を指す" },
+    "seq":  { "type": "integer", "minimum": 1, "description": "配送箱の通し番号。セッションごとに 1 から" }
+  },
+  "required": ["spec", "type"],
+  "allOf": [
+    {
+      "if":   { "properties": { "type": { "const": "emotion" } }, "required": ["type"] },
+      "then": { "$ref": "urn:yorishiro:spec:v0.1:emotion-params" }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "apply_result" } }, "required": ["type"] },
+      "then": {
+        "properties": {
+          "applied": { "$ref": "urn:yorishiro:spec:v0.1:emotion-params" },
+          "adjustments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field":   { "type": "string" },
+                "applied": { "type": "number" },
+                "reason":  { "enum": ["filled", "clamped", "invalid", "limit"] }
+              },
+              "required": ["field", "reason"]
+            }
+          },
+          "ignored": { "type": "array", "items": { "type": "string" } },
+          "text":    { "type": "string" }
+        },
+        "required": ["applied", "adjustments", "text"]
+      }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "contact" } }, "required": ["type"] },
+      "then": {
+        "properties": {
+          "event": { "$ref": "urn:yorishiro:spec:v0.1:contact-event" },
+          "rest":  { "enum": ["drowsy", "asleep"], "description": "パートナーが眠っている（まどろんでいる）あいだだけつく印" }
+        },
+        "required": ["seq", "event"]
+      }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "ack" } }, "required": ["type"] },
+      "then": { "required": ["seq"], "description": "ここまで全部届いた、という累積の確認" }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "error" } }, "required": ["type"] },
+      "then": {
+        "properties": {
+          "reason": { "enum": ["malformed", "too_deep", "unknown_type", "bad_message", "control_not_applied"] },
+          "ref":    { "type": "string", "pattern": "^[A-Za-z].{0,39}$" }
+        },
+        "required": ["reason"]
+      }
+    }
+  ]
+}
