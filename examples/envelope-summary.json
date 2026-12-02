@@ -1,0 +1,1 @@
+{"spec": "0.2", "type": "summary", "seq": 21, "reason": "paused", "from_t_ms": 120000, "to_t_ms": 180000, "contacts": 3, "dropped": 0, "items": [{"part": "head", "kind": "stroke", "count": 2, "total_ms": 4200}, {"part": "hand", "side": "r", "kind": "tap", "count": 1, "total_ms": 150}], "emotions": 0, "lang": "ja", "text": "止めているあいだに 3 回触れられました（1 分）"}

@@ -90,8 +90,32 @@
     {
       "if":   { "properties": { "type": { "const": "control" } }, "required": ["type"] },
       "then": {
-        "required": ["id"],
-        "description": "止め（床に固定。§6.7）。id は必ず持ち、同じ id は一度だけ実行する。hello の前でも、spec の版が違っても受ける。中身の項目は v0.x の改訂で足す（draft・変更あり）"
+        "properties": {
+          "action":  { "enum": ["pause", "resume", "interrupt"], "description": "pause＝再開まで接触を送らない（続いている接触も中断）／resume＝再開／interrupt＝いま続いている接触だけを中断" },
+          "for_ms":  { "type": "number", "minimum": 0, "description": "pause だけ。止める期限（ミリ秒）。0 か無ければ resume まで（draft・変更あり）" },
+          "reason":  { "type": "string", "description": "パートナー自身の言葉" },
+          "user_id": { "type": "string", "pattern": "^[a-z0-9_-]{1,32}$", "description": "その人だけを止める・解く（§8.2）" }
+        },
+        "required": ["id", "action"],
+        "description": "止め（床に固定。§6.7）。id は必ず持ち、同じ id は一度だけ実行する。hello の前でも、spec の版が違っても受け、spec が無くても受ける（体の振る舞い。スキーマの『よい形』は spec を求める）。項目名は回線のもので、製品内の合意の設定の項目名とは別（draft・変更あり）"
+      }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "summary" } }, "required": ["type"] },
+      "then": {
+        "properties": {
+          "from_t_ms": { "type": "integer", "minimum": 0, "description": "畳んだ期間のはじめ（体の時計のミリ秒）" },
+          "to_t_ms":   { "type": "integer", "minimum": 0, "description": "畳んだ期間のおわり" },
+          "contacts":  { "type": "integer", "minimum": 0, "description": "畳んだ接触の回数。『触れられていた』事実を落とさないため必ず持つ" },
+          "dropped":   { "type": "integer", "minimum": 0, "description": "持ちきれずに捨てた件数。捨てていなければ 0（§6.3、床）" },
+          "reason":    { "enum": ["backlog", "age", "pause", "paused", "carry_over"], "description": "要約になった理由（draft・変更あり）" },
+          "items":     { "type": "array", "items": { "type": "object" }, "description": "部位・種別ごとの回数と合計時間" },
+          "emotions":  { "type": "integer", "minimum": 0, "description": "期間の中で感情を適用した回数" },
+          "text":      { "type": "string" },
+          "lang":      { "type": "string", "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$" }
+        },
+        "required": ["seq", "from_t_ms", "to_t_ms", "contacts", "dropped"],
+        "description": "届けられなかった分の要約（§6.3）。最小の形は期間・接触の回数・捨てた件数（v0.2 案・draft・変更あり）"
       }
     },
     {
