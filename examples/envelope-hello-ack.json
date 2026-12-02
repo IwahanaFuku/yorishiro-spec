@@ -1,1 +1,1 @@
-{"spec": "0.2", "type": "hello_ack", "ref": "h-1", "result": "ok", "on": {"sense": true, "rest": true, "intent": ["offer_hand"], "contact.texture": ["pressure", "speed"], "session_terms": true}}
+{"spec": "0.3", "type": "hello_ack", "ref": "h-1", "result": "ok", "on": {"sense": true, "rest": true, "intent": ["offer_hand"], "contact.texture": ["pressure", "speed"], "session_terms": true}}

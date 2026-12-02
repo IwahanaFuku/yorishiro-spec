@@ -1,1 +1,1 @@
-{"spec": "0.2", "type": "state", "seq": 1, "options": {"sense": true, "rest": true, "boundary": true, "intent": ["offer_hand"], "contact.texture": ["pressure", "speed", "trajectory"], "reliable": true, "session_terms": true}}
+{"spec": "0.3", "type": "state", "seq": 1, "options": {"sense": true, "rest": true, "boundary": true, "intent": ["offer_hand"], "contact.texture": ["pressure", "speed", "trajectory"], "reliable": true, "session_terms": true}}

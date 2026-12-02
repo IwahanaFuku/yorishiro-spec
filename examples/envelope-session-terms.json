@@ -1,1 +1,1 @@
-{"spec": "0.2", "type": "session_terms", "id": "t-1", "seq": 2, "terms_ref": "v7.a3f9", "changed": true, "layers": [{"layer": 1, "active": true}, {"layer": 2, "active": true}, {"layer": 3, "active": false}, {"layer": 4, "active": true}]}
+{"spec": "0.3", "type": "session_terms", "id": "t-1", "seq": 2, "terms_ref": "v7.a3f9", "changed": true, "layers": [{"layer": 1, "active": true}, {"layer": 2, "active": true}, {"layer": 3, "active": false}, {"layer": 4, "active": true}]}

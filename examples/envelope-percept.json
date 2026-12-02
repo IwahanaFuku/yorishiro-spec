@@ -1,1 +1,1 @@
-{"spec": "0.2", "type": "percept", "seq": 31, "id": "p-0042", "channel": "hearing", "source": "door", "event": "sound_onset", "value": 0.6, "confidence": 0.8, "t_ms": 912000, "lang": "ja", "text": "ドアの閉まる音が聞こえました"}
+{"spec": "0.3", "type": "percept", "seq": 31, "id": "p-0042", "channel": "yorishiro.camera_attention", "target": "user", "event": "mutual_gaze", "phase": "start", "disclosure_level": 1, "confidence": 0.82, "t_ms": 912000, "lang": "ja", "text": "目が合いました"}

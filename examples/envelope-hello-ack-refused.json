@@ -1,1 +1,1 @@
-{"spec": "0.2", "type": "hello_ack", "ref": "h-2", "result": "refused", "reason": "spec_unsupported", "on": {}}
+{"spec": "0.3", "type": "hello_ack", "ref": "h-2", "result": "refused", "reason": "spec_unsupported", "on": {}}

@@ -1,1 +1,1 @@
-{"spec": "0.2", "type": "notice", "seq": 33, "topic": "intent", "body": {"ref": "i-7", "result": "out_of_reach", "remaining_m": 0.12}, "lang": "ja", "text": "手を差し出しましたが、あと 12 cm 届きませんでした"}
+{"spec": "0.3", "type": "notice", "seq": 33, "topic": "intent", "body": {"ref": "i-7", "result": "out_of_reach", "remaining_m": 0.12}, "lang": "ja", "text": "手を差し出しましたが、あと 12 cm 届きませんでした"}

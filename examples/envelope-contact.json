@@ -1,1 +1,1 @@
-{"spec": "0.2", "type": "contact", "seq": 12, "event": {"v": 1, "id": "c-0010", "phase": "end", "part": "hand", "side": "r", "kind": "grasp", "intensity": 0.6, "duration_ms": 1400, "actor": "user", "t_ms": 70120, "text": "右手を握られていました（1.4 秒）"}}
+{"spec": "0.3", "type": "contact", "seq": 12, "event": {"v": 1, "id": "c-0010", "phase": "end", "part": "hand", "side": "r", "kind": "grasp", "intensity": 0.6, "duration_ms": 1400, "actor": "user", "t_ms": 70120, "text": "右手を握られていました（1.4 秒）"}}

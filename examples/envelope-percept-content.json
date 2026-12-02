@@ -1,0 +1,1 @@
+{"spec": "0.3", "type": "percept", "seq": 35, "id": "p-0047", "channel": "acme.room_voice", "target": "user", "event": "acme.utterance", "disclosure_level": 3, "content": "そろそろ休もうかな", "consent": "per_event", "confidence": 0.71, "accompanying": ["environment"], "t_ms": 921000}

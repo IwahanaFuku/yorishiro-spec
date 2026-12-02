@@ -1,1 +1,1 @@
-{"spec": "0.2", "type": "hello", "id": "h-3", "floor": false, "degrade": ["no_resend"], "options": {"contact.texture": ["pressure"]}}
+{"spec": "0.3", "type": "hello", "id": "h-3", "floor": false, "degrade": ["no_resend"], "options": {"contact.texture": ["pressure"]}}

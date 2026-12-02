@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:yorishiro:spec:v0.2:emotion-params",
-  "x-yorishiro-spec-version": "0.2",
-  "title": "ヨリシロ 感情パラメータ（v0.2 案・想定仕様・叩き台）",
-  "description": "LLM から体へ送る感情パラメータの 5 つのキー（接続仕様 §2）。値域は draft・変更あり。体は欠けた値を 0 で補い、範囲外は端へ寄せ、数値でない値は 0 として扱うため、このスキーマに合わないメッセージも受け取りはする。このスキーマは『よい形』の基準を示す。$defs/values は値域だけを確かめ、5 つのキーを必須にしない（プリセットの名前で呼ぶとき、§2.5。v0.2 案）。",
+  "$id": "urn:yorishiro:spec:v0.3:emotion-params",
+  "x-yorishiro-spec-version": "0.3",
+  "title": "ヨリシロ 感情パラメータ（v0.3 案・想定仕様・叩き台）",
+  "description": "LLM から体へ送る感情パラメータの 5 つのキー（接続仕様 §2）。値域は draft・変更あり。体は欠けた値を 0 で補い、範囲外は端へ寄せ、数値でない値は 0 として扱うため、このスキーマに合わないメッセージも受け取りはする。このスキーマは『よい形』の基準を示す。$defs/values は値域だけを確かめ、5 つのキーを必須にしない（プリセットの名前で呼ぶとき、§2.5。v0.3 案）。",
   "type": "object",
   "$ref": "#/$defs/values",
   "required": ["tension", "openness", "cling", "initiative", "intensity"],

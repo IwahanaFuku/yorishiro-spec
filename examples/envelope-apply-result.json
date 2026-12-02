@@ -1,5 +1,5 @@
 {
-  "spec": "0.2",
+  "spec": "0.3",
   "type": "apply_result",
   "ref": "e-0013",
   "applied": {"tension": 100, "openness": 0, "cling": 0, "initiative": -20, "intensity": 60},
