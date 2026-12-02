@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:yorishiro:spec:v0.1:contact-event",
-  "x-yorishiro-spec-version": "0.1",
-  "title": "ヨリシロ 接触イベント（v0.1 想定仕様・叩き台）",
+  "$id": "urn:yorishiro:spec:v0.2:contact-event",
+  "x-yorishiro-spec-version": "0.2",
+  "title": "ヨリシロ 接触イベント（v0.2 案・想定仕様・叩き台）",
   "description": "体から LLM へ届ける接触イベント（接続仕様 §3）。配送するときは封筒 {type: contact, seq, event} の event に入る。知らない項目は受け手が無視する（後方互換の追加のため additionalProperties は許す）。数値の範囲は draft・変更あり。",
   "type": "object",
   "properties": {
