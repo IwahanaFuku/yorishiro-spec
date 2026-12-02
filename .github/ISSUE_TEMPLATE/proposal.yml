@@ -1,0 +1,34 @@
+name: 提案・意見
+description: 仕様への提案や意見（§11 の未決事項への意見もこちら）
+labels: ["proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        いまの仕様は v0.x（想定仕様・叩き台）です。実際の事情にもとづく意見を歓迎します。
+        **感覚のデータや親密なやり取りの中身など、個人の情報は書かないでください。**
+  - type: input
+    id: section
+    attributes:
+      label: 対象の節
+      description: 例：§3.3、§11-4
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 提案・意見
+      description: どこを、どう変えたいか
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 理由・背景
+      description: 使っている LLM や使い方など、その形だと困る事情
+  - type: textarea
+    id: example
+    attributes:
+      label: 例（任意）
+      description: JSON の例などがあれば
+      render: json

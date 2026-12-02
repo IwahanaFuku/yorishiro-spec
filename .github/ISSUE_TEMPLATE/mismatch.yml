@@ -1,0 +1,27 @@
+name: 食い違い・誤り
+description: 本文とスキーマ・例の食い違いや、文書の誤り
+labels: ["mismatch"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        本文とスキーマが食い違うときは本文を正とします。見つけた食い違いを知らせてください。
+        **個人の情報は書かないでください。**
+  - type: input
+    id: where
+    attributes:
+      label: 場所
+      description: 節の番号、スキーマや例のファイル名
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 何が食い違っているか
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 仕様の版
+      description: 例：0.1
