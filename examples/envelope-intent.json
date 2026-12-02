@@ -1,0 +1,1 @@
+{"spec": "0.2", "type": "intent", "id": "i-7", "kind": "offer_hand", "target": "user", "strength": 0.5, "hold_s": 5, "deadline_s": 10}

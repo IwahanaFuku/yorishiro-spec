@@ -1,0 +1,1 @@
+{"spec": "0.2", "type": "percept", "seq": 31, "id": "p-0042", "channel": "hearing", "source": "door", "event": "sound_onset", "value": 0.6, "confidence": 0.8, "t_ms": 912000, "lang": "ja", "text": "ドアの閉まる音が聞こえました"}

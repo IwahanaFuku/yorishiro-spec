@@ -1,0 +1,1 @@
+{"spec": "0.2", "type": "reflex", "seq": 14, "reflex": {"kind": "startle", "strength": 0.7, "duration_ms": 300, "cause": "c-0012", "modulation": "potentiated", "moves": ["肩をすくめた", "上体を引いた"], "t_ms": 80030, "lang": "ja", "text": "不意に左の二の腕に触れられ、びくっとしました（肩をすくめた・上体を引いた）"}}

@@ -22,8 +22,8 @@
 |---|---|
 | [CONNECTION-SPEC.md](CONNECTION-SPEC.md) | 接続仕様の本文 |
 | `schemas/emotion-params.schema.json` | 感情パラメータ（§2）の JSON Schema（2020-12） |
-| `schemas/contact-event.schema.json` | 接触イベント（§3）の JSON Schema |
-| `schemas/envelope.schema.json` | メッセージの封筒（§6）の JSON Schema（v0.1 は骨組みだけ） |
+| `schemas/contact-event.schema.json` | 接触イベント（§3）と触れ方の質感の JSON Schema |
+| `schemas/envelope.schema.json` | メッセージの封筒（§6）の JSON Schema（v0.2 案で、場の現在形・知覚・意図・反射などの形を足した） |
 | `examples/*.json` | 上のスキーマに合う例 |
 
 スキーマと例は仕様の版を機械で読める形で持ちます。スキーマは `$id`（`urn:yorishiro:spec:v0.2:envelope` など）と注記 `x-yorishiro-spec-version`、メッセージは封筒の `spec`（`"0.2"`）です（本文 §6.2・§9）。
@@ -45,4 +45,4 @@
 - 詳しくは [LICENSE](LICENSE) を見てください。
 
 ### 名前とロゴ
-「ヨリシロ」の名前とロゴは、上のどのライセンスの対象にも含みません。仕様は自由に使えますが、名前とロゴの使用を許すものではありません。この仕様の床（必須、本文 §6.6）を満たす実装であることは、「ヨリシロ接続仕様 v0.x に準拠」のように事実として書いていただいて構いません。
+「ヨリシロ」の名前とロゴは、上のどのライセンスの対象にも含みません。仕様は自由に使えますが、名前とロゴの使用を許すものではありません。この仕様の床（必須、本文 §6.6）を満たす実装であることは、「ヨリシロ接続仕様 v0.x に準拠」のように事実として書いていただいて構いません。側（体／パートナー）ごと・範囲ごとの部分準拠と、劣化の仕方を宣言したうえでの書き方は、本文 §15 を見てください（v0.2 案）。

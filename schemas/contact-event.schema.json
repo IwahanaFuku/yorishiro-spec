@@ -3,7 +3,7 @@
   "$id": "urn:yorishiro:spec:v0.2:contact-event",
   "x-yorishiro-spec-version": "0.2",
   "title": "ヨリシロ 接触イベント（v0.2 案・想定仕様・叩き台）",
-  "description": "体から LLM へ届ける接触イベント（接続仕様 §3）。配送するときは封筒 {type: contact, seq, event} の event に入る。知らない項目は受け手が無視する（後方互換の追加のため additionalProperties は許す）。数値の範囲は draft・変更あり。",
+  "description": "体から LLM へ届ける接触イベント（接続仕様 §3）。配送するときは封筒 {type: contact, seq, event} の event に入る。知らない項目は受け手が無視する（後方互換の追加のため additionalProperties は許す）。数値の範囲は draft・変更あり。v0.2 案で sub・subs・texture（質感の二層方式）・material・resistance を足した（イベントの形の版 v は 1 のまま。項目の追加のため）。",
   "type": "object",
   "properties": {
     "v":             { "const": 1, "description": "イベントの形の版" },
@@ -21,13 +21,54 @@
     "actor":         { "type": "string", "minLength": 1, "description": "出来事を起こした者の役割。ユーザーの接触では user" },
     "user_id":       { "type": "string", "pattern": "^[a-z0-9_-]{1,32}$", "description": "その場の人の id。無ければ既定の 1 人。予約値 unknown（形は draft・変更あり）" },
     "text":          { "type": "string", "minLength": 1, "description": "LLM 向けの一文。UTF-8 で、言語は定めない（ペアごとに決める）" },
-    "lang":          { "type": "string", "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$", "description": "text の言語タグ（BCP 47、例 ja・en）。任意。体は音声の声・読み方の選択に使う（draft・変更あり）" }
+    "lang":          { "type": "string", "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$", "description": "text の言語タグ（BCP 47、例 ja・en）。任意。体は音声の声・読み方の選択に使う（draft・変更あり）" },
+    "sub":           { "type": "string", "pattern": "^[a-z0-9_]+(/[a-z0-9_.-]+)?$", "description": "部位の中の細部（§3.4）。プラグインの細部は <プラグイン>/<語>（v0.2 案・draft・変更あり）" },
+    "subs":          { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9_]+(/[a-z0-9_.-]+)?$" }, "maxItems": 4, "description": "continue・end だけ。通った細部を順に 1 回ずつ（v0.2 案・draft・変更あり）" },
+    "texture":       { "$ref": "#/$defs/texture" },
+    "material":      { "type": "object", "properties": { "word": { "type": "string", "minLength": 1, "description": "物の語（辞書、§15.4）" }, "lang": { "$ref": "#/properties/lang" } }, "required": ["word"], "description": "触れている物の情報（§3.9、v0.2 案・draft・変更あり）" },
+    "resistance":    { "type": "number", "minimum": 0, "maximum": 1, "description": "continue だけ。体が押し返し続けている強さ（§4.4、v0.2 案・draft・変更あり）" }
+  },
+  "$defs": {
+    "texture": {
+      "type": "object",
+      "description": "触れ方の質感（§3.9、二層方式）。数値の軸が正で、言葉（words）は任意の添えもの。宣言して有効になった次元だけを持つ。宣言していない次元は『測っていない』で、0 とは読まない。continue で省いた次元は『変わっていない』（§3.10）。数値は state の texture_origin で宣言した由来と併せて読む（v0.2 案・draft・変更あり）",
+      "properties": {
+        "pressure":   { "type": "number", "minimum": 0, "maximum": 1, "description": "押す強さ（宣言した基準で正規化）" },
+        "area":       { "type": "number", "minimum": 0, "maximum": 1, "description": "接触の面積（宣言した基準で正規化）" },
+        "speed":      { "type": "number", "minimum": 0, "description": "接触点の移動の速さ（m/s）" },
+        "trajectory": {
+          "type": "object",
+          "properties": {
+            "from":      { "$ref": "#/properties/part" },
+            "to":        { "$ref": "#/properties/part" },
+            "from_side": { "enum": ["l", "r"] },
+            "to_side":   { "enum": ["l", "r"] },
+            "travel_m":  { "type": "number", "minimum": 0 }
+          },
+          "required": ["from", "to"],
+          "description": "動いた道筋（部位の語で）"
+        },
+        "thermal":    { "$ref": "#/$defs/thermal" },
+        "words":      { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "質感を表す語（任意、言語は定めない）" },
+        "lang":       { "$ref": "#/properties/lang" }
+      }
+    },
+    "thermal": {
+      "type": "object",
+      "description": "温度は値でなく構成で表す（§3.9）。宣言の次元名は temperature",
+      "properties": {
+        "direction": { "enum": ["taken", "given"], "description": "熱を奪われる（冷たい）／与えられる（温かい）" },
+        "sharpness": { "type": "number", "minimum": 0, "maximum": 1, "description": "変化の鋭さ" },
+        "frame":     { "enum": ["object", "person", "environment"], "description": "熱の出どころ：物／触れている相手／まわり" }
+      },
+      "required": ["direction"]
+    }
   },
   "required": ["v", "id", "phase", "part", "intensity", "duration_ms", "t_ms", "actor", "text"],
   "allOf": [
     {
       "if":   { "properties": { "phase": { "const": "start" } }, "required": ["phase"] },
-      "then": { "not": { "required": ["kind"] }, "properties": { "duration_ms": { "const": 0 } } },
+      "then": { "not": { "anyOf": [{ "required": ["kind"] }, { "required": ["subs"] }] }, "properties": { "duration_ms": { "const": 0 } } },
       "else": { "required": ["kind"] }
     },
     {
@@ -37,7 +78,8 @@
           "anyOf": [
             { "required": ["window_ms"] },
             { "required": ["intensity_max"] },
-            { "required": ["travel_m"] }
+            { "required": ["travel_m"] },
+            { "required": ["resistance"] }
           ]
         }
       }

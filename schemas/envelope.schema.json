@@ -3,97 +3,83 @@
   "$id": "urn:yorishiro:spec:v0.2:envelope",
   "x-yorishiro-spec-version": "0.2",
   "title": "ヨリシロ メッセージの封筒（v0.2 案・想定仕様・叩き台）",
-  "description": "LLM と体のあいだのメッセージの封筒（接続仕様 §6）。すべてのメッセージに共通の項目（仕様の版 spec と type）と、emotion・apply_result・contact・ack・error・control・state（開始の報告の宣言）・hello・hello_ack・session_terms・session_terms_ack の形を定める。それ以外の種別は共通の項目だけを確かめ、中身は v0.x の改訂で足す。v0.2 案で hello／hello_ack／session_terms／session_terms_ack と、宣言の組 options を足した（draft・変更あり）。",
+  "description": "LLM と体のあいだのメッセージの封筒（接続仕様 §6）。すべてのメッセージに共通の項目（仕様の版 spec と type）と、emotion・apply_result・contact・ack・error・control・summary・state・state_request・hello・hello_ack・session_terms・session_terms_ack・reflex・percept・notice・intent・rest・routine_mark・disclosure_request の形を定める。それ以外の種別は共通の項目だけを確かめ、中身は v0.x の改訂で足す。v0.2 案で hello／hello_ack／session_terms／session_terms_ack と宣言の組 options、#40 の一括改訂で control・summary の項目、場の現在形（state の段・mode・field）、reflex・percept・intent・rest・routine_mark・disclosure_request・notice の形を足した（draft・変更あり）。",
   "type": "object",
   "properties": {
     "spec": { "type": "string", "pattern": "^0\\.[0-9]+$", "description": "送り手が従う接続仕様の版（\"0.2\" など）。v0.x の間は 0.x の形。すべてのメッセージが持つ（draft・変更あり）" },
     "type": { "type": "string", "minLength": 1, "description": "メッセージの種別" },
-    "id":   { "type": "string", "minLength": 1, "description": "送り手が振る識別子" },
-    "ref":  { "type": ["string", "null"], "description": "即答が元のメッセージの id を指す" },
-    "seq":  { "type": "integer", "minimum": 1, "description": "配送箱の通し番号。セッションごとに 1 から" }
+    "id": { "type": "string", "minLength": 1, "description": "送り手が振る識別子" },
+    "ref": { "type": ["string", "null"], "description": "即答が元のメッセージの id を指す" },
+    "seq": { "type": "integer", "minimum": 1, "description": "配送箱の通し番号。セッションごとに 1 から" }
   },
   "required": ["spec", "type"],
   "$defs": {
     "options": {
       "description": "宣言つき任意の組（§6.5）。キーは任意の項目の名前、値は true（有効）か、語の一覧（種別の中の語の集合・質感の次元）。載せない項目は無効。床（必須）の種別と、止め・ガード・上限は宣言の対象にしない（書いた宣言は形として受けない）（draft・変更あり）",
       "type": "object",
-      "propertyNames": {
-        "not": { "enum": ["control", "control_ack", "emotion", "apply_result", "contact", "ack", "state", "state_request", "error", "summary", "notice", "hello", "hello_ack", "guard", "limit", "limits"] }
-      },
+      "propertyNames": { "not": { "enum": ["control", "control_ack", "emotion", "apply_result", "contact", "ack", "state", "state_request", "error", "summary", "notice", "hello", "hello_ack", "guard", "limit", "limits"] } },
       "properties": {
-        "intent":          { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "受ける intent の語の一覧" },
+        "intent": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "受ける intent の語の一覧" },
         "contact.texture": { "type": "array", "items": { "enum": ["pressure", "area", "trajectory", "speed", "temperature"] }, "uniqueItems": true, "description": "触れ方の質感の次元ごとの印。載せない次元は『測っていない』で、0 とは読まない" },
-        "reliable":        { "const": true, "description": "タイマーによる送り直しと、要約への細かい畳み込み（§6.6）" },
-        "session_terms":   { "const": true, "description": "接続時のセッション限りの受け入れ（§6.8）" }
+        "reliable": { "const": true, "description": "タイマーによる送り直しと、要約への細かい畳み込み（§6.6）" },
+        "session_terms": { "const": true, "description": "接続時のセッション限りの受け入れ（§6.8）" },
+        "perception": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9_]+(/[a-z0-9_.-]+)?$" }, "uniqueItems": true, "description": "使う知覚のチャンネルの名前（§13.2）。規格の語か <名前空間>/<語>" },
+        "profiles": { "type": "array", "items": { "$ref": "#/$defs/profile_id" }, "description": "使うプロファイルの ID（§15.3）。後に並べたものが勝つ（draft・変更あり）" },
+        "emotion.preset": { "const": true, "description": "プリセットを名前で呼ぶ口（§2.5）" }
       },
-      "additionalProperties": {
-        "oneOf": [
-          { "const": true },
-          { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true }
-        ]
-      }
-    }
+      "additionalProperties": { "oneOf": [{ "const": true }, { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true }] }
+    },
+    "profile_id": { "type": "string", "pattern": "^[a-z0-9_]+/[a-z0-9_.-]+@[0-9]+$", "description": "<名前空間>/<名前>@<版>（§15.3、draft・変更あり）" },
+    "degrade": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9_]+(/[a-z0-9_.-]+)?$" }, "uniqueItems": true, "minItems": 1, "description": "劣化の仕方の語（§15.2）。今の語は no_resend。止めは劣化の対象にならない（draft・変更あり）" },
+    "thermal": { "$ref": "urn:yorishiro:spec:v0.2:contact-event#/$defs/thermal" },
+    "t_item": { "type": "object", "properties": { "t_ms": { "type": "integer", "minimum": 0, "description": "鮮度の印：いつの時点の現在形か（§12.3）" } }, "required": ["t_ms"] }
   },
   "allOf": [
     {
-      "if":   { "properties": { "type": { "const": "emotion" } }, "required": ["type"] },
-      "then": { "$ref": "urn:yorishiro:spec:v0.2:emotion-params" }
+      "if": { "properties": { "type": { "const": "emotion" } }, "required": ["type"] },
+      "then": {
+        "properties": {
+          "preset": { "type": "string", "pattern": "^[a-z0-9_]+(/[a-z0-9_.-]+)?$", "description": "プリセットの名前（§2.5）。emotion.preset を有効にしたときだけ使う" },
+          "ramp_ms": { "type": "number", "minimum": 0, "description": "新しい値へ移るまでの時間（ミリ秒）。無ければ体の既定の速さ（§2.5）" }
+        },
+        "if": { "required": ["preset"] },
+        "then": { "$ref": "urn:yorishiro:spec:v0.2:emotion-params#/$defs/values" },
+        "else": { "$ref": "urn:yorishiro:spec:v0.2:emotion-params" },
+        "description": "感情パラメータ（§2）。preset があるときは 5 つのキーを省いてよい（省いたキーはプリセットの値で補う。重ね方は要確認）"
+      }
     },
     {
-      "if":   { "properties": { "type": { "const": "apply_result" } }, "required": ["type"] },
+      "if": { "properties": { "type": { "const": "apply_result" } }, "required": ["type"] },
       "then": {
         "properties": {
           "applied": { "$ref": "urn:yorishiro:spec:v0.2:emotion-params" },
           "adjustments": {
             "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "field":   { "type": "string" },
-                "applied": { "type": "number" },
-                "reason":  { "enum": ["filled", "clamped", "invalid", "limit"] }
-              },
-              "required": ["field", "reason"]
-            }
+            "items": { "type": "object", "properties": { "field": { "type": "string" }, "applied": { "type": "number" }, "reason": { "enum": ["filled", "clamped", "invalid", "limit"] } }, "required": ["field", "reason"] }
           },
           "ignored": { "type": "array", "items": { "type": "string" } },
-          "text":    { "type": "string", "description": "適用の内容を言葉にした一文。UTF-8 で、言語は定めない" },
-          "lang":    { "type": "string", "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$", "description": "text の言語タグ（BCP 47、例 ja・en）。任意（draft・変更あり）" }
+          "text": { "type": "string", "description": "適用の内容を言葉にした一文。UTF-8 で、言語は定めない" },
+          "lang": { "type": "string", "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$", "description": "text の言語タグ（BCP 47、例 ja・en）。任意（draft・変更あり）" }
         },
         "required": ["applied", "adjustments", "text"]
       }
     },
     {
-      "if":   { "properties": { "type": { "const": "contact" } }, "required": ["type"] },
-      "then": {
-        "properties": {
-          "event": { "$ref": "urn:yorishiro:spec:v0.2:contact-event" },
-          "rest":  { "enum": ["drowsy", "asleep"], "description": "パートナーが眠っている（まどろんでいる）あいだだけつく印" }
-        },
-        "required": ["seq", "event"]
-      }
+      "if": { "properties": { "type": { "const": "contact" } }, "required": ["type"] },
+      "then": { "properties": { "event": { "$ref": "urn:yorishiro:spec:v0.2:contact-event" }, "rest": { "enum": ["drowsy", "asleep"], "description": "体のモードが drowsy／asleep のあいだに起きた接触だけにつく印（§12.4）" } }, "required": ["seq", "event"] }
+    },
+    { "if": { "properties": { "type": { "const": "ack" } }, "required": ["type"] }, "then": { "required": ["seq"], "description": "ここまで全部届いた、という累積の確認" } },
+    {
+      "if": { "properties": { "type": { "const": "error" } }, "required": ["type"] },
+      "then": { "properties": { "reason": { "enum": ["malformed", "too_deep", "unknown_type", "bad_message", "control_not_applied"] }, "ref": { "type": "string", "pattern": "^[A-Za-z].{0,39}$" } }, "required": ["reason"] }
     },
     {
-      "if":   { "properties": { "type": { "const": "ack" } }, "required": ["type"] },
-      "then": { "required": ["seq"], "description": "ここまで全部届いた、という累積の確認" }
-    },
-    {
-      "if":   { "properties": { "type": { "const": "error" } }, "required": ["type"] },
+      "if": { "properties": { "type": { "const": "control" } }, "required": ["type"] },
       "then": {
         "properties": {
-          "reason": { "enum": ["malformed", "too_deep", "unknown_type", "bad_message", "control_not_applied"] },
-          "ref":    { "type": "string", "pattern": "^[A-Za-z].{0,39}$" }
-        },
-        "required": ["reason"]
-      }
-    },
-    {
-      "if":   { "properties": { "type": { "const": "control" } }, "required": ["type"] },
-      "then": {
-        "properties": {
-          "action":  { "enum": ["pause", "resume", "interrupt"], "description": "pause＝再開まで接触を送らない（続いている接触も中断）／resume＝再開／interrupt＝いま続いている接触だけを中断" },
-          "for_ms":  { "type": "number", "minimum": 0, "description": "pause だけ。止める期限（ミリ秒）。0 か無ければ resume まで（draft・変更あり）" },
-          "reason":  { "type": "string", "description": "パートナー自身の言葉" },
+          "action": { "enum": ["pause", "resume", "interrupt"], "description": "pause＝再開まで接触を送らない（続いている接触も中断）／resume＝再開／interrupt＝いま続いている接触だけを中断" },
+          "for_ms": { "type": "number", "minimum": 0, "description": "pause だけ。止める期限（ミリ秒）。0 か無ければ resume まで（draft・変更あり）" },
+          "reason": { "type": "string", "description": "パートナー自身の言葉" },
           "user_id": { "type": "string", "pattern": "^[a-z0-9_-]{1,32}$", "description": "その人だけを止める・解く（§8.2）" }
         },
         "required": ["id", "action"],
@@ -101,76 +87,105 @@
       }
     },
     {
-      "if":   { "properties": { "type": { "const": "summary" } }, "required": ["type"] },
+      "if": { "properties": { "type": { "const": "summary" } }, "required": ["type"] },
       "then": {
         "properties": {
           "from_t_ms": { "type": "integer", "minimum": 0, "description": "畳んだ期間のはじめ（体の時計のミリ秒）" },
-          "to_t_ms":   { "type": "integer", "minimum": 0, "description": "畳んだ期間のおわり" },
-          "contacts":  { "type": "integer", "minimum": 0, "description": "畳んだ接触の回数。『触れられていた』事実を落とさないため必ず持つ" },
-          "dropped":   { "type": "integer", "minimum": 0, "description": "持ちきれずに捨てた件数。捨てていなければ 0（§6.3、床）" },
-          "reason":    { "enum": ["backlog", "age", "pause", "paused", "carry_over"], "description": "要約になった理由（draft・変更あり）" },
-          "items":     { "type": "array", "items": { "type": "object" }, "description": "部位・種別ごとの回数と合計時間" },
-          "emotions":  { "type": "integer", "minimum": 0, "description": "期間の中で感情を適用した回数" },
-          "text":      { "type": "string" },
-          "lang":      { "type": "string", "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$" }
+          "to_t_ms": { "type": "integer", "minimum": 0, "description": "畳んだ期間のおわり" },
+          "contacts": { "type": "integer", "minimum": 0, "description": "畳んだ接触の回数。『触れられていた』事実を落とさないため必ず持つ" },
+          "dropped": { "type": "integer", "minimum": 0, "description": "持ちきれずに捨てた件数。捨てていなければ 0（§6.3、床）" },
+          "reason": { "enum": ["backlog", "age", "pause", "paused", "carry_over"], "description": "要約になった理由（draft・変更あり）" },
+          "items": { "type": "array", "items": { "type": "object" }, "description": "部位・種別ごとの回数と合計時間" },
+          "emotions": { "type": "integer", "minimum": 0, "description": "期間の中で感情を適用した回数" },
+          "text": { "type": "string" },
+          "lang": { "type": "string", "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$" }
         },
         "required": ["seq", "from_t_ms", "to_t_ms", "contacts", "dropped"],
         "description": "届けられなかった分の要約（§6.3）。最小の形は期間・接触の回数・捨てた件数（v0.2 案・draft・変更あり）"
       }
     },
     {
-      "if":   { "properties": { "type": { "const": "state" } }, "required": ["type"] },
-      "then": {
-        "properties": { "options": { "$ref": "#/$defs/options" } },
-        "description": "体の状態。開始の報告（配送箱の最初の state）では、体が出せる宣言つき任意の組を options に載せる（§6.5）"
-      }
-    },
-    {
-      "if":   { "properties": { "type": { "const": "hello" } }, "required": ["type"] },
+      "if": { "properties": { "type": { "const": "state" } }, "required": ["type"] },
       "then": {
         "properties": {
           "options": { "$ref": "#/$defs/options" },
-          "floor":   { "type": "boolean", "description": "床（必須）を満たしているか。無ければ true と読む。false なら体は接続を断ってよい（§6.5）" }
+          "t_ms": { "type": "integer", "minimum": 0 },
+          "mode": { "type": "object", "properties": { "value": { "enum": ["active", "drowsy", "asleep", "suspended"] }, "since_t_ms": { "type": "integer", "minimum": 0 } }, "required": ["value"], "description": "体のモード（§12.4）" },
+          "pose": { "type": "object", "properties": { "label": { "type": "string" }, "joints": { "type": "object", "description": "detail に pose を求めたときの関節ごとの曲がり具合（§12.2）" } } },
+          "condition": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "体の状態の現れ（震え・緩み・疲れなど、§12.2）" },
+          "perception": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 1, "maximum": 3 }, "description": "チャンネルごとの開示の段（§13.4）" },
+          "field": {
+            "type": "object",
+            "properties": {
+              "sound": { "$ref": "#/$defs/t_item" },
+              "sight": { "$ref": "#/$defs/t_item" },
+              "self": { "$ref": "#/$defs/t_item" },
+              "air": { "allOf": [{ "$ref": "#/$defs/t_item" }, { "properties": { "thermal": { "$ref": "#/$defs/thermal" } } }] },
+              "user": { "allOf": [{ "$ref": "#/$defs/t_item" }, { "properties": { "distance_m": { "type": "number", "minimum": 0 } } }] }
+            },
+            "additionalProperties": { "$ref": "#/$defs/t_item" },
+            "description": "場の現在形（§12.3）。項目ごとに鮮度の印 t_ms を持つ"
+          },
+          "texture_origin": {
+            "type": "object",
+            "propertyNames": { "enum": ["pressure", "area", "trajectory", "speed", "temperature"] },
+            "additionalProperties": {
+              "type": "object",
+              "properties": { "measured_by": { "type": "string", "minLength": 1 }, "normalized_to": { "type": "string", "minLength": 1 }, "calibrated": { "type": "boolean" } },
+              "required": ["calibrated"]
+            },
+            "description": "質感の数値の由来の宣言（体だけ、§6.5）。床には入れない"
+          },
+          "degrade": { "$ref": "#/$defs/degrade" },
+          "since_last": { "type": "object", "description": "前回の終わりからの要約（§12.5）。開始の報告に載せる" }
         },
+        "description": "体の状態と場の現在形（§12）。段つき：既定は概要、state_request の detail で詳しい段。開始の報告（配送箱の最初の state）では、体が出せる宣言つき任意の組を options に、質感の由来を texture_origin に載せる（§6.5）"
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "hello" } }, "required": ["type"] },
+      "then": {
+        "properties": { "options": { "$ref": "#/$defs/options" }, "floor": { "type": "boolean", "description": "床（必須）を満たしているか。無ければ true と読む。false なら体は接続を断ってよい（§6.5）" }, "degrade": { "$ref": "#/$defs/degrade" } },
         "required": ["id", "options"],
         "description": "パートナーの宣言（§6.5）。1 セッションに 1 通。hello_ack で即答"
       }
     },
     {
-      "if":   { "properties": { "type": { "const": "hello_ack" } }, "required": ["type"] },
+      "if": { "properties": { "type": { "const": "hello_ack" } }, "required": ["type"] },
       "then": {
         "properties": {
-          "ref":    { "type": "string", "minLength": 1 },
+          "ref": { "type": "string", "minLength": 1 },
           "result": { "enum": ["ok", "refused"] },
           "reason": { "enum": ["spec_unsupported", "floor_not_met"], "description": "result が refused のときだけ" },
-          "on":     { "$ref": "#/$defs/options" }
+          "on": { "$ref": "#/$defs/options" }
         },
         "required": ["ref", "result", "on"],
-        "if":   { "properties": { "result": { "const": "refused" } }, "required": ["result"] },
+        "if": { "properties": { "result": { "const": "refused" } }, "required": ["result"] },
         "then": { "required": ["reason"], "properties": { "on": { "maxProperties": 0 } } },
         "else": { "not": { "required": ["reason"] } },
         "description": "体が実際に有効にした組（on）。決めるのは体。断るのは spec の 0.x が読めないときと、相手が床を満たさないと宣言したときだけ"
       }
     },
     {
-      "if":   { "properties": { "type": { "const": "session_terms" } }, "required": ["type"] },
+      "if": { "properties": { "type": { "const": "session_terms" } }, "required": ["type"] },
       "then": {
         "properties": {
-          "spec": true, "type": true, "id": true, "seq": true,
+          "spec": true,
+          "type": true,
+          "id": true,
+          "seq": true,
           "terms_ref": { "type": "string", "pattern": "^[A-Za-z0-9._:-]{1,64}$", "description": "体の合意の版を指す不透明な参照。中身を読み取れる名前・鍵・手順を入れない（draft・変更あり）" },
           "layers": {
             "type": "array",
             "maxItems": 4,
             "items": {
               "type": "object",
-              "properties": {
-                "layer":  { "type": "integer", "minimum": 1, "maximum": 4, "description": "§7.1 の層の番号" },
-                "active": { "type": "boolean", "description": "その層が効いているか" }
-              },
+              "properties": { "layer": { "type": "integer", "minimum": 1, "maximum": 4, "description": "§7.1 の層の番号" }, "active": { "type": "boolean", "description": "その層が効いているか" } },
               "required": ["layer", "active"],
               "additionalProperties": false
             }
-          }
+          },
+          "changed": { "type": "boolean", "description": "前のセッションから合意の状態が変わったか（中身は見せない）。比べる前が無いときは省く（draft・変更あり）" }
         },
         "required": ["id", "seq", "terms_ref", "layers"],
         "additionalProperties": false,
@@ -178,14 +193,102 @@
       }
     },
     {
-      "if":   { "properties": { "type": { "const": "session_terms_ack" } }, "required": ["type"] },
+      "if": { "properties": { "type": { "const": "session_terms_ack" } }, "required": ["type"] },
+      "then": { "properties": { "ref": { "type": "string", "minLength": 1 }, "answer": { "enum": ["accept", "decline"] } }, "required": ["ref", "answer"], "description": "パートナーの答え。このセッション限り。同意の記録を作らず、何も緩めない（§6.8）" }
+    },
+    {
+      "if": { "properties": { "type": { "const": "state_request" } }, "required": ["type"] },
+      "then": {
+        "properties": { "detail": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "詳しい段：pose／texture／field（§12.2）。知らない語は無視される" } },
+        "description": "体の状態と場の現在形を聞く（§12.2）。state で即答"
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "reflex" } }, "required": ["type"] },
       "then": {
         "properties": {
-          "ref":    { "type": "string", "minLength": 1 },
-          "answer": { "enum": ["accept", "decline"] }
+          "reflex": {
+            "type": "object",
+            "properties": {
+              "kind": { "enum": ["startle", "flinch", "withdraw", "squirm", "freeze"], "description": "瞬間・不随意の反射だけ（§4.4）" },
+              "strength": { "type": "number", "minimum": 0, "maximum": 1, "description": "反応そのものの振幅の正規化。刺激の強さではない" },
+              "duration_ms": { "type": "number", "minimum": 0 },
+              "cause": { "type": "string", "minLength": 1, "description": "もとになった出来事の id" },
+              "modulation": { "enum": ["potentiated", "inhibited"], "description": "情動による増強／抑制（種類とは別の軸）" },
+              "voiced": { "type": "boolean", "description": "声が出た事実" },
+              "moves": { "type": "array", "items": { "type": "string" } },
+              "t_ms": { "type": "integer", "minimum": 0 },
+              "text": { "type": "string" },
+              "lang": { "type": "string", "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$" }
+            }
+          }
         },
-        "required": ["ref", "answer"],
-        "description": "パートナーの答え。このセッション限り。同意の記録を作らず、何も緩めない（§6.8）"
+        "required": ["seq", "reflex"],
+        "description": "反射の事後の知らせ（§4.4、宣言つき任意）"
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "percept" } }, "required": ["type"] },
+      "then": {
+        "properties": {
+          "channel": { "type": "string", "pattern": "^[a-z0-9_]+(/[a-z0-9_.-]+)?$" },
+          "source": { "type": "string", "pattern": "^[a-z0-9_]+(/[a-z0-9_.-]+)?$" },
+          "event": { "type": "string", "pattern": "^[a-z0-9_]+(/[a-z0-9_.-]+)?$" },
+          "value": { "type": "number", "minimum": 0, "maximum": 1 },
+          "valence": { "type": "number", "minimum": -1, "maximum": 1 },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "t_ms": { "type": "integer", "minimum": 0 },
+          "user_id": { "type": "string", "pattern": "^[a-z0-9_-]{1,32}$" },
+          "text": { "type": "string" },
+          "lang": { "type": "string", "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$" }
+        },
+        "required": ["seq", "id", "channel", "event", "t_ms"],
+        "description": "知覚の出来事（§13.2、宣言つき任意）"
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "notice" } }, "required": ["type"] },
+      "then": {
+        "properties": { "topic": { "type": "string", "minLength": 1, "description": "control／session_terms／intent／disclosure／rest など。知らない topic にも seq の ack を返す" } },
+        "required": ["seq", "topic"],
+        "description": "そのほかの知らせ（§6.1）"
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "intent" } }, "required": ["type"] },
+      "then": {
+        "properties": {
+          "kind": { "type": "string", "pattern": "^[a-z0-9_]+(/[a-z0-9_.-]+)?$", "description": "辞書の語（§14.1、§15.4）" },
+          "target": { "type": "string", "minLength": 1 },
+          "strength": { "type": "number", "minimum": -1, "maximum": 1 },
+          "hold_s": { "type": "number", "minimum": 0 },
+          "deadline_s": { "type": "number", "minimum": 0 },
+          "relative": { "type": "boolean" }
+        },
+        "required": ["id", "kind"],
+        "if": { "not": { "properties": { "relative": { "const": true } }, "required": ["relative"] } },
+        "then": { "properties": { "strength": { "minimum": 0 } } },
+        "description": "体への意図（§14、宣言つき任意）。目標と拘束だけを渡し、動きの解き方は体に任せる。strength は相対の調整のときだけ負になれる"
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "rest" } }, "required": ["type"] },
+      "then": {
+        "properties": { "state": { "enum": ["awake", "drowsy", "asleep"], "description": "求めるモード。awake は active へ戻す要求（§12.4）" }, "for_ms": { "type": "number", "minimum": 0 } },
+        "required": ["id", "state"],
+        "description": "体のモードを変える要求（§12.4、宣言つき任意）"
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "routine_mark" } }, "required": ["type"] },
+      "then": { "properties": { "name": { "type": "string", "pattern": "^[a-z0-9_]+(/[a-z0-9_.-]+)?$", "description": "日課の語（辞書、§15.4）" } }, "required": ["id", "name"], "description": "日課の印（§12.5、宣言つき任意）。routine_mark_ack で即答" }
+    },
+    {
+      "if": { "properties": { "type": { "const": "disclosure_request" } }, "required": ["type"] },
+      "then": {
+        "properties": { "channel": { "type": "string", "pattern": "^[a-z0-9_]+(/[a-z0-9_.-]+)?$" }, "level": { "type": "integer", "minimum": 1, "maximum": 3 } },
+        "required": ["id", "channel", "level"],
+        "description": "知覚の開示の段を上げてほしいという要求（§13.4）。上げるのは利用者の同意による。行方は notice（topic disclosure）で同意の状態の語とともに知らせる"
       }
     }
   ]

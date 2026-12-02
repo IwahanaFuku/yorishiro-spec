@@ -3,14 +3,20 @@
   "$id": "urn:yorishiro:spec:v0.2:emotion-params",
   "x-yorishiro-spec-version": "0.2",
   "title": "ヨリシロ 感情パラメータ（v0.2 案・想定仕様・叩き台）",
-  "description": "LLM から体へ送る感情パラメータの 5 つのキー（接続仕様 §2）。値域は draft・変更あり。体は欠けた値を 0 で補い、範囲外は端へ寄せ、数値でない値は 0 として扱うため、このスキーマに合わないメッセージも受け取りはする。このスキーマは『よい形』の基準を示す。",
+  "description": "LLM から体へ送る感情パラメータの 5 つのキー（接続仕様 §2）。値域は draft・変更あり。体は欠けた値を 0 で補い、範囲外は端へ寄せ、数値でない値は 0 として扱うため、このスキーマに合わないメッセージも受け取りはする。このスキーマは『よい形』の基準を示す。$defs/values は値域だけを確かめ、5 つのキーを必須にしない（プリセットの名前で呼ぶとき、§2.5。v0.2 案）。",
   "type": "object",
-  "properties": {
-    "tension":    { "type": "number", "minimum": -100, "maximum": 100, "description": "正＝緊張／負＝脱力（draft・変更あり）" },
-    "openness":   { "type": "number", "minimum": -100, "maximum": 100, "description": "正＝開く／負＝閉じる（draft・変更あり）" },
-    "cling":      { "type": "number", "minimum": -100, "maximum": 100, "description": "正＝寄る／負＝離れる（draft・変更あり）" },
-    "initiative": { "type": "number", "minimum": -100, "maximum": 100, "description": "正＝主体／負＝受動（draft・変更あり）" },
-    "intensity":  { "type": "number", "minimum": 0,    "maximum": 100, "description": "感情の強さ。0 は中立（draft・変更あり）" }
-  },
-  "required": ["tension", "openness", "cling", "initiative", "intensity"]
+  "$ref": "#/$defs/values",
+  "required": ["tension", "openness", "cling", "initiative", "intensity"],
+  "$defs": {
+    "values": {
+      "type": "object",
+      "properties": {
+        "tension":    { "type": "number", "minimum": -100, "maximum": 100, "description": "正＝緊張／負＝脱力（draft・変更あり）" },
+        "openness":   { "type": "number", "minimum": -100, "maximum": 100, "description": "正＝開く／負＝閉じる（draft・変更あり）" },
+        "cling":      { "type": "number", "minimum": -100, "maximum": 100, "description": "正＝寄る／負＝離れる（draft・変更あり）" },
+        "initiative": { "type": "number", "minimum": -100, "maximum": 100, "description": "正＝主体／負＝受動（draft・変更あり）" },
+        "intensity":  { "type": "number", "minimum": 0,    "maximum": 100, "description": "感情の強さ。0 は中立（draft・変更あり）" }
+      }
+    }
+  }
 }
