@@ -1,0 +1,1 @@
+{"spec": "0.3", "type": "summary", "seq": 21, "reason": "paused", "from_t_ms": 120000, "to_t_ms": 180000, "contacts": 1, "dropped": 0, "items": [{"part": "hip", "kind": "tap", "count": 1, "total_ms": 150}], "emotions": 0}

@@ -99,7 +99,7 @@
           "contacts": { "type": "integer", "minimum": 0, "description": "畳んだ接触の回数。『触れられていた』事実を落とさないため必ず持つ" },
           "dropped": { "type": "integer", "minimum": 0, "description": "持ちきれずに捨てた件数。捨てていなければ 0（§6.3、床）" },
           "reason": { "enum": ["backlog", "age", "pause", "paused", "carry_over"], "description": "要約になった理由（draft・変更あり）" },
-          "items": { "type": "array", "items": { "type": "object" }, "description": "部位・種別ごとの回数と合計時間" },
+          "items": { "type": "array", "items": { "type": "object", "properties": { "part": { "$ref": "urn:yorishiro:spec:v0.3:contact-event#/properties/part" } } }, "description": "部位・種別ごとの回数と合計時間。part は接触イベントの part と同じ 11 部位（§3.4）" },
           "emotions": { "type": "integer", "minimum": 0, "description": "期間の中で感情を適用した回数" },
           "text": { "type": "string" },
           "lang": { "type": "string", "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$" }

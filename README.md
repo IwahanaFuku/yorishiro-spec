@@ -25,6 +25,8 @@
 | `schemas/contact-event.schema.json` | 接触イベント（§3）と触れ方の質感の JSON Schema |
 | `schemas/envelope.schema.json` | メッセージの封筒（§6）の JSON Schema（v0.3 案で、場の現在形・知覚・意図・反射などの形を足した） |
 | `examples/*.json` | 上のスキーマに合う例 |
+| `examples/negative/*.json` | 上のスキーマに合わない例（断られるべき形）。ファイル名の頭がどのスキーマに当てるかを表す |
+| `tools/validate_examples.py` | 例の検証（`examples/` はすべて通り、`examples/negative/` はすべて断られることを確かめる。Python の `jsonschema` が要る） |
 
 スキーマと例は仕様の版を機械で読める形で持ちます。スキーマは `$id`（`urn:yorishiro:spec:v0.3:envelope` など）と注記 `x-yorishiro-spec-version`、メッセージは封筒の `spec`（`"0.3"`）です（本文 §6.2・§9）。
 
