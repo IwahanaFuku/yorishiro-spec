@@ -9,7 +9,7 @@
     "v":             { "const": 1, "description": "イベントの形の版" },
     "id":            { "type": "string", "minLength": 1, "description": "接触ごとの識別子。start/continue/end で同じ値" },
     "phase":         { "enum": ["start", "continue", "end"] },
-    "part":          { "enum": ["head", "face", "shoulder", "hand", "arm", "chest", "back", "leg"] },
+    "part":          { "enum": ["head", "face", "neck", "shoulder", "hand", "arm", "chest", "abdomen", "waist", "back", "leg"], "description": "触れた部位（§3.4）。v0.3 案で 8 から 11 にした（neck・abdomen・waist を足した）" },
     "side":          { "enum": ["l", "r"], "description": "アバター自身から見た左右。左右のない部位や区別しないときは省く" },
     "kind":          { "enum": ["tap", "stroke", "hold", "grasp", "pinch"], "description": "start では省く。continue/end では必須。pinch は v0.3 案で足した（§3.5、draft・変更あり）" },
     "intensity":     { "type": "number", "minimum": 0, "maximum": 1, "description": "接触の強さの近似（draft・変更あり）" },
