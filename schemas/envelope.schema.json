@@ -3,7 +3,7 @@
   "$id": "urn:yorishiro:spec:v0.3:envelope",
   "x-yorishiro-spec-version": "0.3",
   "title": "ヨリシロ メッセージの封筒（v0.3 案・想定仕様・叩き台）",
-  "description": "LLM と体のあいだのメッセージの封筒（接続仕様 §6）。すべてのメッセージに共通の項目（仕様の版 spec と type）と、emotion・apply_result・contact・ack・error・control・summary・state・state_request・hello・hello_ack・session_terms・session_terms_ack・reflex・percept・perception_notice・notice・intent・rest・routine_mark・disclosure_request の形を定める。それ以外の種別は共通の項目だけを確かめ、中身は v0.x の改訂で足す。v0.2 案で hello／hello_ack／session_terms／session_terms_ack と宣言の組 options、v0.3 案（#40 の一括改訂）で control・summary の項目、場の現在形（state の段・mode・field）、reflex・percept・intent・rest・routine_mark・disclosure_request・notice の形、読み合わせの反映で perception_notice と知覚のチャンネルの宣言を足した（draft・変更あり）。",
+  "description": "LLM と体のあいだのメッセージの封筒（接続仕様 §6）。すべてのメッセージに共通の項目（仕様の版 spec と type）と、emotion・apply_result・contact・ack・error・control・control_ack・summary・state・state_request・hello・hello_ack・session_terms・session_terms_ack・reflex・percept・perception_notice・notice・intent・rest・routine_mark・disclosure_request の形を定める。それ以外の種別は共通の項目だけを確かめ、中身は v0.x の改訂で足す。v0.2 案で hello／hello_ack／session_terms／session_terms_ack と宣言の組 options、v0.3 案（#40 の一括改訂）で control・summary の項目、場の現在形（state の段・mode・field）、reflex・percept・intent・rest・routine_mark・disclosure_request・notice の形、読み合わせの反映で perception_notice と知覚のチャンネルの宣言を足した（draft・変更あり）。",
   "type": "object",
   "properties": {
     "spec": { "type": "string", "pattern": "^0\\.[0-9]+$", "description": "送り手が従う接続仕様の版（\"0.3\" など）。v0.x の間は 0.x の形。すべてのメッセージが持つ（draft・変更あり）" },
@@ -91,6 +91,17 @@
       }
     },
     {
+      "if": { "properties": { "type": { "const": "control_ack" } }, "required": ["type"] },
+      "then": {
+        "properties": {
+          "ref": { "type": "string", "minLength": 1, "description": "元の control の id" },
+          "result": { "enum": ["applied"], "description": "止め・再開・中断が効いたこと。効かなかったときは error の control_not_applied で答える（§6.4）" }
+        },
+        "required": ["ref", "result"],
+        "description": "止めへの即答の最小の形（§6.7）"
+      }
+    },
+    {
       "if": { "properties": { "type": { "const": "summary" } }, "required": ["type"] },
       "then": {
         "properties": {
@@ -99,7 +110,7 @@
           "contacts": { "type": "integer", "minimum": 0, "description": "畳んだ接触の回数。『触れられていた』事実を落とさないため必ず持つ" },
           "dropped": { "type": "integer", "minimum": 0, "description": "持ちきれずに捨てた件数。捨てていなければ 0（§6.3、床）" },
           "reason": { "enum": ["backlog", "age", "pause", "paused", "carry_over"], "description": "要約になった理由（draft・変更あり）" },
-          "items": { "type": "array", "items": { "type": "object", "properties": { "part": { "$ref": "urn:yorishiro:spec:v0.3:contact-event#/properties/part" } } }, "description": "部位・種別ごとの回数と合計時間。part は接触イベントの part と同じ 11 部位（§3.4）" },
+          "items": { "type": "array", "items": { "type": "object", "properties": { "part": { "$ref": "urn:yorishiro:spec:v0.3:contact-event#/properties/part" }, "kind": { "$ref": "urn:yorishiro:spec:v0.3:contact-event#/properties/kind" }, "count": { "type": "integer", "minimum": 0, "description": "その部位・種別の回数" }, "total_ms": { "type": "integer", "minimum": 0, "description": "その部位・種別の合計時間（ミリ秒）" } } }, "description": "部位・種別ごとの回数と合計時間（§6.3）。part・kind は接触イベントと同じ（§3.4・§3.5）" },
           "emotions": { "type": "integer", "minimum": 0, "description": "期間の中で感情を適用した回数" },
           "text": { "type": "string" },
           "lang": { "type": "string", "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$" }
@@ -116,8 +127,11 @@
           "t_ms": { "type": "integer", "minimum": 0 },
           "mode": { "type": "object", "properties": { "value": { "enum": ["active", "drowsy", "asleep", "suspended"] }, "since_t_ms": { "type": "integer", "minimum": 0 } }, "required": ["value"], "description": "体のモード（§12.4）" },
           "pose": { "type": "object", "properties": { "label": { "type": "string" }, "joints": { "type": "object", "description": "detail に pose を求めたときの関節ごとの曲がり具合（§12.2）" } } },
+          "emotion": { "$ref": "urn:yorishiro:spec:v0.3:emotion-params#/$defs/values", "description": "適用中の感情パラメータ（§12.2）" },
           "condition": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "体の状態の現れ（震え・緩み・疲れなど、§12.2）" },
+          "control": { "type": "object", "properties": { "paused": { "type": "boolean", "description": "止めが効いているか" } }, "required": ["paused"], "description": "止めの状態（§12.2・§6.7）" },
           "perception": { "type": "object", "propertyNames": { "$ref": "#/$defs/channel_id" }, "additionalProperties": { "$ref": "#/$defs/disclosure_level" }, "description": "チャンネルの ID ごとの、いまの有効な開示の段（§13.4）" },
+          "contacts": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "string", "minLength": 1, "description": "接触の id" }, "part": { "$ref": "urn:yorishiro:spec:v0.3:contact-event#/properties/part" }, "kind": { "$ref": "urn:yorishiro:spec:v0.3:contact-event#/properties/kind" }, "since_t_ms": { "type": "integer", "minimum": 0, "description": "触れ始めた時点（体の時計のミリ秒）" } } }, "description": "続いている接触（基本の項目、§12.2）" },
           "field": {
             "type": "object",
             "properties": {
