@@ -1,0 +1,10 @@
+{
+  "spec": "0.3",
+  "type": "apply_result",
+  "ref": "e-0022",
+  "applied": {"arousal": 0.9, "valence": 0, "approach": 0.2, "avoid": 0.3, "agency": 0, "decay_ms": 0},
+  "adjustments": [
+    {"field": "decay_ms", "sent": 8000, "applied": 0, "reason": "limit"}
+  ],
+  "text": "体に適用しました。ただし、ひとりでに戻ることは許されていないので、decay_ms 8000 は使わず値を保ちます"
+}

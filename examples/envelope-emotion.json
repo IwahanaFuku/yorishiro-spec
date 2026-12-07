@@ -1,1 +1,1 @@
-{"spec": "0.3", "type": "emotion", "id": "e-0012", "tension": 60, "openness": -70, "cling": -30, "initiative": -50, "intensity": 80}
+{"spec": "0.3", "type": "emotion", "id": "e-0012", "arousal": 0.5, "valence": 0.3, "approach": 0.6, "avoid": 0.6, "agency": -0.3}

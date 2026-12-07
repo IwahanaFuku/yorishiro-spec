@@ -3,19 +3,19 @@
   "$id": "urn:yorishiro:spec:v0.3:emotion-params",
   "x-yorishiro-spec-version": "0.3",
   "title": "ヨリシロ 感情パラメータ（v0.3 案・想定仕様・叩き台）",
-  "description": "LLM から体へ送る感情パラメータの 5 つのキー（接続仕様 §2）。値域は draft・変更あり。体は欠けた値を 0 で補い、範囲外は端へ寄せ、数値でない値は 0 として扱うため、このスキーマに合わないメッセージも受け取りはする。このスキーマは『よい形』の基準を示す。$defs/values は値域だけを確かめ、5 つのキーを必須にしない（プリセットの名前で呼ぶとき、§2.5。v0.3 案）。",
+  "description": "LLM から体へ送る感情パラメータの 5 つの次元（接続仕様 §2）。どの次元も 0 が『いつもの状態』で、強さの軸は持たない（0 からの離れの最大が大きさ＝強さ）。値域は draft・変更あり。体は欠けた値を 0 で補い、範囲外は端へ寄せ、数値でない値は 0 として扱うため、このスキーマに合わないメッセージも受け取りはする。このスキーマは『よい形』の基準を示す。$defs/values は値域だけを確かめ、5 つのキーを必須にしない（プリセットの名前で呼ぶとき、§2.5。v0.3 案）。",
   "type": "object",
   "$ref": "#/$defs/values",
-  "required": ["tension", "openness", "cling", "initiative", "intensity"],
+  "required": ["arousal", "valence", "approach", "avoid", "agency"],
   "$defs": {
     "values": {
       "type": "object",
       "properties": {
-        "tension":    { "type": "number", "minimum": -100, "maximum": 100, "description": "正＝緊張／負＝脱力（draft・変更あり）" },
-        "openness":   { "type": "number", "minimum": -100, "maximum": 100, "description": "正＝開く／負＝閉じる（draft・変更あり）" },
-        "cling":      { "type": "number", "minimum": -100, "maximum": 100, "description": "正＝寄る／負＝離れる（draft・変更あり）" },
-        "initiative": { "type": "number", "minimum": -100, "maximum": 100, "description": "正＝主体／負＝受動（draft・変更あり）" },
-        "intensity":  { "type": "number", "minimum": 0,    "maximum": 100, "description": "感情の強さ。0 は中立（draft・変更あり）" }
+        "arousal":  { "type": "number", "minimum": -1, "maximum": 1, "description": "覚醒。正＝高ぶる／負＝覚めが落ちる。0 がいつもの状態（draft・変更あり）" },
+        "valence":  { "type": "number", "minimum": -1, "maximum": 1, "description": "快。正＝心地よい／負＝不快。0 がいつもの状態（draft・変更あり）" },
+        "approach": { "type": "number", "minimum": 0,  "maximum": 1, "description": "接近の動機（近づきたい・向かいたい）。0 がいつもの状態（draft・変更あり）" },
+        "avoid":    { "type": "number", "minimum": 0,  "maximum": 1, "description": "回避の動機（離れたい・守りたい）。0 がいつもの状態（draft・変更あり）" },
+        "agency":   { "type": "number", "minimum": -1, "maximum": 1, "description": "主体。正＝意思が強い・自分から／負＝なされるがまま。0 がいつもの状態（draft・変更あり）" }
       }
     }
   }

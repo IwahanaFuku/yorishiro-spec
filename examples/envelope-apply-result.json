@@ -2,11 +2,11 @@
   "spec": "0.3",
   "type": "apply_result",
   "ref": "e-0013",
-  "applied": {"tension": 100, "openness": 0, "cling": 0, "initiative": -20, "intensity": 60},
+  "applied": {"arousal": 0.48, "valence": 0.32, "approach": 0.56, "avoid": 0, "agency": 0.24},
   "adjustments": [
-    {"field": "tension", "sent": 140, "applied": 100, "reason": "clamped"},
-    {"field": "openness", "sent": null, "applied": 0, "reason": "filled"}
+    {"field": "avoid", "sent": null, "applied": 0, "reason": "filled"},
+    {"field": "magnitude", "sent": 0.7, "applied": 0.56, "reason": "limit"}
   ],
   "ignored": ["joy"],
-  "text": "体に適用しました。ただし、tension 140 は範囲の端の 100 にしました"
+  "text": "体に適用しました。ただし、avoid がなかったので 0 にしました。感情の大きさ 0.7 は上限の 0.56 まで全体を弱めました"
 }

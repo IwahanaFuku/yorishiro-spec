@@ -44,7 +44,8 @@
       "then": {
         "properties": {
           "preset": { "$ref": "#/$defs/word", "description": "プリセットの名前（§2.5）。emotion.preset を有効にしたときだけ使う" },
-          "ramp_ms": { "type": "number", "minimum": 0, "description": "新しい値へ移るまでの時間（ミリ秒）。無ければ体の既定の速さ（§2.5）" }
+          "ramp_ms": { "type": "number", "minimum": 0, "description": "新しい値へ移るまでの時間（ミリ秒）。無ければ体の既定の速さ（§2.5）" },
+          "decay_ms": { "type": "number", "minimum": 0, "description": "値に着いたあと、中立へひとりでに戻る時定数（ミリ秒）。0 または 1000〜600000（draft・変更あり）。無ければ保つ（ペルソナの既定があればそれ）。戻りを許さない体は使わず limit で返す（§2.5）" }
         },
         "if": { "required": ["preset"] },
         "then": { "$ref": "urn:yorishiro:spec:v0.3:emotion-params#/$defs/values" },
@@ -128,6 +129,7 @@
           "mode": { "type": "object", "properties": { "value": { "enum": ["active", "drowsy", "asleep", "suspended"] }, "since_t_ms": { "type": "integer", "minimum": 0 } }, "required": ["value"], "description": "体のモード（§12.4）" },
           "pose": { "type": "object", "properties": { "label": { "type": "string" }, "joints": { "type": "object", "description": "detail に pose を求めたときの関節ごとの曲がり具合（§12.2）" } } },
           "emotion": { "$ref": "urn:yorishiro:spec:v0.3:emotion-params#/$defs/values", "description": "適用中の感情パラメータ（§12.2）" },
+          "emotion_decay": { "type": "object", "properties": { "tau_ms": { "type": "number", "exclusiveMinimum": 0, "description": "戻りの時定数（ミリ秒）" }, "from_ms": { "type": "integer", "minimum": 0, "description": "戻り始めた時点（体の時計のミリ秒）" } }, "required": ["tau_ms", "from_ms"], "description": "感情が中立へひとりでに戻っているあいだだけ入る（§2.5）。保っているときは無い" },
           "condition": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "体の状態の現れ（震え・緩み・疲れなど、§12.2）" },
           "control": { "type": "object", "properties": { "paused": { "type": "boolean", "description": "止めが効いているか" } }, "required": ["paused"], "description": "止めの状態（§12.2・§6.7）" },
           "perception": { "type": "object", "propertyNames": { "$ref": "#/$defs/channel_id" }, "additionalProperties": { "$ref": "#/$defs/disclosure_level" }, "description": "チャンネルの ID ごとの、いまの有効な開示の段（§13.4）" },
