@@ -22,6 +22,7 @@ AI パートナーには、ユーザーがすでに使っている LLM を使い
 | ファイル | 内容 |
 |---|---|
 | [CONNECTION-SPEC.md](CONNECTION-SPEC.md) | 接続仕様の本文 |
+| [avatar-morph-spec.md](avatar-morph-spec.md) | アバター仕様：表情チャンネル（1.0.0。アバターを作る人が用意するものと、取り込みの合否。接続仕様とは独立の版） |
 | `schemas/emotion-params.schema.json` | 感情パラメータ（§2）の JSON Schema（2020-12） |
 | `schemas/contact-event.schema.json` | 接触イベント（§3）と触れ方の質感の JSON Schema |
 | `schemas/envelope.schema.json` | メッセージの封筒（§6）の JSON Schema（v0.3 案で、場の現在形・知覚・意図・反射などの形を足した） |
