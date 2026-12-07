@@ -44,7 +44,7 @@ AI パートナーには、ユーザーがすでに使っている LLM を使い
 ## ライセンス
 
 - **文書**（`CONNECTION-SPEC.md`・`README.md` などの文章）：[クリエイティブ・コモンズ 表示 4.0 国際（CC BY 4.0）](https://creativecommons.org/licenses/by/4.0/legalcode.ja)
-- **スキーマと例**（`schemas/`・`examples/` の中身）：[CC0 1.0（パブリック ドメイン提供）](https://creativecommons.org/publicdomain/zero/1.0/legalcode.ja)。実装に、表示なしで自由に写して使えます
+- **スキーマと例とツール**（`schemas/`・`examples/`・`tools/` の中身）：[CC0 1.0（パブリック ドメイン提供）](https://creativecommons.org/publicdomain/zero/1.0/legalcode.ja)。実装に、表示なしで自由に写して使えます
 - 詳しくは [LICENSE](LICENSE) を見てください。
 
 ### 名前とロゴ

@@ -1,10 +1,10 @@
 このリポジトリの中身は、種類ごとに次のライセンスで提供します。
 
-1. 文書（CONNECTION-SPEC.md、README.md ほか、schemas/ と examples/ 以外の文章）
+1. 文書（CONNECTION-SPEC.md、README.md ほか、schemas/・examples/・tools/ 以外の文章）
    Creative Commons Attribution 4.0 International (CC BY 4.0)
    https://creativecommons.org/licenses/by/4.0/legalcode
 
-2. スキーマと例（schemas/ と examples/ の中のファイル）
+2. スキーマと例とツール（schemas/ と examples/ と tools/ の中のファイル）
    CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
    https://creativecommons.org/publicdomain/zero/1.0/legalcode
 
@@ -14,11 +14,11 @@
 
 The contents of this repository are licensed by type:
 
-1. Documents (CONNECTION-SPEC.md, README.md and other text outside schemas/ and examples/):
+1. Documents (CONNECTION-SPEC.md, README.md and other text outside schemas/, examples/ and tools/):
    Creative Commons Attribution 4.0 International (CC BY 4.0)
    https://creativecommons.org/licenses/by/4.0/legalcode
 
-2. Schemas and examples (files under schemas/ and examples/):
+2. Schemas, examples and tools (files under schemas/, examples/ and tools/):
    CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
    https://creativecommons.org/publicdomain/zero/1.0/legalcode
 
