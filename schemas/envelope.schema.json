@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:yorishiro:spec:v0.3:envelope",
-  "x-yorishiro-spec-version": "0.3",
-  "title": "ヨリシロ メッセージの封筒（v0.3 案・想定仕様・叩き台）",
-  "description": "LLM と体のあいだのメッセージの封筒（接続仕様 §6）。すべてのメッセージに共通の項目（仕様の版 spec と type）と、emotion・apply_result・contact・ack・error・control・control_ack・summary・state・state_request・hello・hello_ack・session_terms・session_terms_ack・reflex・percept・perception_notice・notice・intent・rest・routine_mark・disclosure_request の形を定める。それ以外の種別は共通の項目だけを確かめ、中身は v0.x の改訂で足す。v0.2 案で hello／hello_ack／session_terms／session_terms_ack と宣言の組 options、v0.3 案（#40 の一括改訂）で control・summary の項目、場の現在形（state の段・mode・field）、reflex・percept・intent・rest・routine_mark・disclosure_request・notice の形、読み合わせの反映で perception_notice と知覚のチャンネルの宣言を足した（draft・変更あり）。",
+  "$id": "urn:yorishiro:spec:v0.4:envelope",
+  "x-yorishiro-spec-version": "0.4",
+  "title": "ヨリシロ メッセージの封筒（v0.4 案・想定仕様・叩き台）",
+  "description": "LLM と体のあいだのメッセージの封筒（接続仕様 §6）。すべてのメッセージに共通の項目（仕様の版 spec と type）と、emotion・apply_result・contact・ack・error・control・control_ack・summary・state・state_request・hello・hello_ack・session_terms・session_terms_ack・reflex・percept・perception_notice・notice・intent・rest・routine_mark・disclosure_request の形を定める。それ以外の種別は共通の項目だけを確かめ、中身は v0.x の改訂で足す。v0.2 案で hello／hello_ack／session_terms／session_terms_ack と宣言の組 options、v0.3 案（#40 の一括改訂）で control・summary の項目、場の現在形（state の段・mode・field）、reflex・percept・intent・rest・routine_mark・disclosure_request・notice の形、読み合わせの反映で perception_notice と知覚のチャンネルの宣言を足した。v0.4 案で宣言の others・room と、state の others_in_room・my_words_delivery・room、notice の topic heard_other・other_presence・my_words_delivery・room の body の形を足した（draft・変更あり）。",
   "type": "object",
   "properties": {
-    "spec": { "type": "string", "pattern": "^0\\.[0-9]+$", "description": "送り手が従う接続仕様の版（\"0.3\" など）。v0.x の間は 0.x の形。すべてのメッセージが持つ（draft・変更あり）" },
+    "spec": { "type": "string", "pattern": "^0\\.[0-9]+$", "description": "送り手が従う接続仕様の版（\"0.4\" など）。v0.x の間は 0.x の形。すべてのメッセージが持つ（draft・変更あり）" },
     "type": { "type": "string", "minLength": 1, "description": "メッセージの種別" },
     "id": { "type": "string", "minLength": 1, "description": "送り手が振る識別子" },
     "ref": { "type": ["string", "null"], "description": "即答が元のメッセージの id を指す" },
@@ -25,7 +25,9 @@
         "session_terms": { "const": true, "description": "接続時のセッション限りの受け入れ（§6.8）" },
         "perception": { "type": "array", "items": { "$ref": "#/$defs/channel_id" }, "uniqueItems": true, "description": "使う知覚のチャンネルの ID（§13.2）。<名前空間>.<名前>" },
         "profiles": { "type": "array", "items": { "$ref": "#/$defs/profile_id" }, "description": "使うプロファイルの ID（§15.3）。上書きは絞る向きだけ（draft・変更あり）" },
-        "emotion.preset": { "const": true, "description": "プリセットを名前で呼ぶ口（§2.5）" }
+        "emotion.preset": { "const": true, "description": "プリセットを名前で呼ぶ口（§2.5）" },
+        "others": { "const": true, "description": "同じ部屋のもう一人のパートナーのこと一式（§8.4）" },
+        "room": { "const": true, "description": "いる部屋と、見えるもの（§12.7）" }
       },
       "additionalProperties": { "oneOf": [{ "const": true }, { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true }] }
     },
@@ -35,7 +37,75 @@
     "disclosure_level": { "type": "integer", "minimum": 1, "maximum": 3, "description": "開示の段：1＝事実／2＝ラベル／3＝中身（§13.4）" },
     "perception_target": { "enum": ["user", "environment", "self"], "description": "知覚の対象（§13.1）" },
     "degrade": { "type": "array", "items": { "$ref": "#/$defs/word" }, "uniqueItems": true, "minItems": 1, "description": "劣化の仕方の語（§15.2）。今の語は no_resend。止めは劣化の対象にならない（draft・変更あり）" },
-    "thermal": { "$ref": "urn:yorishiro:spec:v0.3:contact-event#/$defs/thermal" },
+    "thermal": { "$ref": "urn:yorishiro:spec:v0.4:contact-event#/$defs/thermal" },
+    "who": { "type": "string", "minLength": 1, "description": "部屋の中の体の呼び名（§8.4）。本名・アカウントの名前・素性を入れない" },
+    "delivery": { "type": "string", "minLength": 1, "description": "自分の言葉がもう一人の側に届いたか（§8.4）：on_the_way／delivered／partly_delivered／not_delivered。増えることがあり、知らない値は『まだ分からない』と読む" },
+    "heard_other": {
+      "type": "object",
+      "properties": {
+        "who": { "$ref": "#/$defs/who" },
+        "text": { "type": "string", "description": "言ったこと。途中で止まり、どこまで言ったか分からないときは空" },
+        "cut": { "type": "boolean", "description": "途中で止まったか" },
+        "more": { "type": "boolean", "description": "同じ返事の続きがあるか" },
+        "t_start": { "type": "integer", "description": "話し始め（受け取る体の時計のミリ秒）" },
+        "t_end": { "type": "integer", "description": "話し終わり" }
+      },
+      "required": ["who", "text", "cut", "more", "t_start", "t_end"],
+      "description": "notice（topic heard_other）の body（§8.4）"
+    },
+    "other_presence": {
+      "type": "object",
+      "properties": { "who": { "$ref": "#/$defs/who" }, "event": { "enum": ["here", "came", "left"] } },
+      "required": ["who", "event"],
+      "description": "notice（topic other_presence）の body（§8.4）"
+    },
+    "words_delivered": {
+      "type": "object",
+      "properties": { "who": { "$ref": "#/$defs/who" }, "delivery": { "allOf": [{ "$ref": "#/$defs/delivery" }, { "not": { "const": "on_the_way" } }] } },
+      "required": ["who", "delivery"],
+      "description": "notice（topic my_words_delivery）の body（§8.4）。まだ分からない（on_the_way）は知らせない"
+    },
+    "place_name": { "type": "string", "minLength": 1, "description": "場面を作った人がつけた名前（§12.7）" },
+    "place_about": { "type": "string", "minLength": 1, "description": "場面を作った人が書いた一言。だれかからの伝言や指示ではない（§12.7）" },
+    "room_event": {
+      "type": "object",
+      "properties": { "event": { "enum": ["here", "moved", "seated"] }, "name": { "$ref": "#/$defs/place_name" }, "about": { "$ref": "#/$defs/place_about" } },
+      "required": ["event", "name"],
+      "description": "notice（topic room）の body（§12.7）。name は here・moved ではいる所、seated では座ったもの"
+    },
+    "room": {
+      "type": "object",
+      "properties": {
+        "name": { "$ref": "#/$defs/place_name" },
+        "about": { "$ref": "#/$defs/place_about" },
+        "seated_on": { "type": "object", "properties": { "name": { "$ref": "#/$defs/place_name" }, "about": { "$ref": "#/$defs/place_about" } }, "required": ["name"], "description": "座っているもの。things には並べない" },
+        "things": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "$ref": "#/$defs/place_name" },
+              "about": { "$ref": "#/$defs/place_about" },
+              "where": { "enum": ["front", "front_left", "left", "back_left", "back", "back_right", "right", "front_right", "here"], "description": "自分の体から見た向き。here はその上にいる" },
+              "nearness": { "enum": ["beside", "near", "apart", "far"], "description": "近さ。where が here のときは省く" },
+              "seats": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "object", "properties": { "ref": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$", "description": "席を指す語" }, "occupied_by_other": { "type": "boolean", "description": "ほかのパートナーが使っているか。利用者のことは言わない" } }, "required": ["ref", "occupied_by_other"] },
+                "description": "いま座りに行ける体のときだけ"
+              }
+            },
+            "required": ["name", "where"],
+            "if": { "properties": { "where": { "const": "here" } }, "required": ["where"] },
+            "then": { "not": { "required": ["nearness"] } },
+            "else": { "required": ["nearness"] }
+          },
+          "description": "見えるもの。近い順。無ければ目を閉じている、空なら名前のあるものが見えない"
+        },
+        "more": { "type": "integer", "minimum": 1, "description": "見えているが、並べきれなかった数" }
+      },
+      "description": "いる部屋と、見えるもの（§12.7、宣言つき任意の room）。座標・距離の数字は持たない"
+    },
     "t_item": { "type": "object", "properties": { "t_ms": { "type": "integer", "minimum": 0, "description": "鮮度の印：いつの時点の現在形か（§12.3）" } }, "required": ["t_ms"] }
   },
   "allOf": [
@@ -48,8 +118,8 @@
           "decay_ms": { "type": "number", "minimum": 0, "description": "値に着いたあと、中立へひとりでに戻る時定数（ミリ秒）。0 または 1000〜600000（draft・変更あり）。無ければ保つ（ペルソナの既定があればそれ）。戻りを許さない体は使わず limit で返す（§2.5）" }
         },
         "if": { "required": ["preset"] },
-        "then": { "$ref": "urn:yorishiro:spec:v0.3:emotion-params#/$defs/values" },
-        "else": { "$ref": "urn:yorishiro:spec:v0.3:emotion-params" },
+        "then": { "$ref": "urn:yorishiro:spec:v0.4:emotion-params#/$defs/values" },
+        "else": { "$ref": "urn:yorishiro:spec:v0.4:emotion-params" },
         "description": "感情パラメータ（§2）。preset があるときは 5 つのキーを省いてよい（送ったキーの値を使い、省いたキーはプリセットの値で補う。§2.5）"
       }
     },
@@ -57,7 +127,7 @@
       "if": { "properties": { "type": { "const": "apply_result" } }, "required": ["type"] },
       "then": {
         "properties": {
-          "applied": { "$ref": "urn:yorishiro:spec:v0.3:emotion-params" },
+          "applied": { "$ref": "urn:yorishiro:spec:v0.4:emotion-params" },
           "adjustments": {
             "type": "array",
             "items": { "type": "object", "properties": { "field": { "type": "string" }, "applied": { "type": "number" }, "reason": { "enum": ["filled", "clamped", "invalid", "limit"] } }, "required": ["field", "reason"] }
@@ -71,7 +141,7 @@
     },
     {
       "if": { "properties": { "type": { "const": "contact" } }, "required": ["type"] },
-      "then": { "properties": { "event": { "$ref": "urn:yorishiro:spec:v0.3:contact-event" }, "rest": { "enum": ["drowsy", "asleep"], "description": "体のモードが drowsy／asleep のあいだに起きた接触だけにつく印（§12.4）" } }, "required": ["seq", "event"] }
+      "then": { "properties": { "event": { "$ref": "urn:yorishiro:spec:v0.4:contact-event" }, "rest": { "enum": ["drowsy", "asleep"], "description": "体のモードが drowsy／asleep のあいだに起きた接触だけにつく印（§12.4）" } }, "required": ["seq", "event"] }
     },
     { "if": { "properties": { "type": { "const": "ack" } }, "required": ["type"] }, "then": { "required": ["seq"], "description": "ここまで全部届いた、という累積の確認" } },
     {
@@ -111,7 +181,7 @@
           "contacts": { "type": "integer", "minimum": 0, "description": "畳んだ接触の回数。『触れられていた』事実を落とさないため必ず持つ" },
           "dropped": { "type": "integer", "minimum": 0, "description": "持ちきれずに捨てた件数。捨てていなければ 0（§6.3、床）" },
           "reason": { "enum": ["backlog", "age", "pause", "paused", "carry_over"], "description": "要約になった理由（draft・変更あり）" },
-          "items": { "type": "array", "items": { "type": "object", "properties": { "part": { "$ref": "urn:yorishiro:spec:v0.3:contact-event#/properties/part" }, "kind": { "$ref": "urn:yorishiro:spec:v0.3:contact-event#/properties/kind" }, "count": { "type": "integer", "minimum": 0, "description": "その部位・種別の回数" }, "total_ms": { "type": "integer", "minimum": 0, "description": "その部位・種別の合計時間（ミリ秒）" } } }, "description": "部位・種別ごとの回数と合計時間（§6.3）。part・kind は接触イベントと同じ（§3.4・§3.5）" },
+          "items": { "type": "array", "items": { "type": "object", "properties": { "part": { "$ref": "urn:yorishiro:spec:v0.4:contact-event#/properties/part" }, "kind": { "$ref": "urn:yorishiro:spec:v0.4:contact-event#/properties/kind" }, "count": { "type": "integer", "minimum": 0, "description": "その部位・種別の回数" }, "total_ms": { "type": "integer", "minimum": 0, "description": "その部位・種別の合計時間（ミリ秒）" } } }, "description": "部位・種別ごとの回数と合計時間（§6.3）。part・kind は接触イベントと同じ（§3.4・§3.5）" },
           "emotions": { "type": "integer", "minimum": 0, "description": "期間の中で感情を適用した回数" },
           "text": { "type": "string" },
           "lang": { "type": "string", "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$" }
@@ -128,12 +198,12 @@
           "t_ms": { "type": "integer", "minimum": 0 },
           "mode": { "type": "object", "properties": { "value": { "enum": ["active", "drowsy", "asleep", "suspended"] }, "since_t_ms": { "type": "integer", "minimum": 0 } }, "required": ["value"], "description": "体のモード（§12.4）" },
           "pose": { "type": "object", "properties": { "label": { "type": "string" }, "joints": { "type": "object", "description": "detail に pose を求めたときの関節ごとの曲がり具合（§12.2）" } } },
-          "emotion": { "$ref": "urn:yorishiro:spec:v0.3:emotion-params#/$defs/values", "description": "適用中の感情パラメータ（§12.2）" },
+          "emotion": { "$ref": "urn:yorishiro:spec:v0.4:emotion-params#/$defs/values", "description": "適用中の感情パラメータ（§12.2）" },
           "emotion_decay": { "type": "object", "properties": { "tau_ms": { "type": "number", "exclusiveMinimum": 0, "description": "戻りの時定数（ミリ秒）" }, "from_ms": { "type": "integer", "minimum": 0, "description": "戻り始めた時点（体の時計のミリ秒）" } }, "required": ["tau_ms", "from_ms"], "description": "感情が中立へひとりでに戻っているあいだだけ入る（§2.5）。保っているときは無い" },
           "condition": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "体の状態の現れ（震え・緩み・疲れなど、§12.2）" },
           "control": { "type": "object", "properties": { "paused": { "type": "boolean", "description": "止めが効いているか" } }, "required": ["paused"], "description": "止めの状態（§12.2・§6.7）" },
           "perception": { "type": "object", "propertyNames": { "$ref": "#/$defs/channel_id" }, "additionalProperties": { "$ref": "#/$defs/disclosure_level" }, "description": "チャンネルの ID ごとの、いまの有効な開示の段（§13.4）" },
-          "contacts": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "string", "minLength": 1, "description": "接触の id" }, "part": { "$ref": "urn:yorishiro:spec:v0.3:contact-event#/properties/part" }, "kind": { "$ref": "urn:yorishiro:spec:v0.3:contact-event#/properties/kind" }, "since_t_ms": { "type": "integer", "minimum": 0, "description": "触れ始めた時点（体の時計のミリ秒）" } } }, "description": "続いている接触（基本の項目、§12.2）" },
+          "contacts": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "string", "minLength": 1, "description": "接触の id" }, "part": { "$ref": "urn:yorishiro:spec:v0.4:contact-event#/properties/part" }, "kind": { "$ref": "urn:yorishiro:spec:v0.4:contact-event#/properties/kind" }, "since_t_ms": { "type": "integer", "minimum": 0, "description": "触れ始めた時点（体の時計のミリ秒）" } } }, "description": "続いている接触（基本の項目、§12.2）" },
           "field": {
             "type": "object",
             "properties": {
@@ -173,7 +243,10 @@
             "description": "知覚のチャンネルの宣言（体だけ、§13.2）。プロファイルに無いチャンネルは target・events・disclosure まで書く。プロファイルのチャンネルの上書きは絞る向きだけ（default ≦ max は本文の決まり）"
           },
           "degrade": { "$ref": "#/$defs/degrade" },
-          "since_last": { "type": "object", "description": "前回の終わりからの要約（§12.5）。開始の報告に載せる" }
+          "since_last": { "type": "object", "description": "前回の終わりからの要約（§12.5）。開始の報告に載せる" },
+          "others_in_room": { "type": "array", "minItems": 1, "items": { "type": "object", "properties": { "who": { "$ref": "#/$defs/who" }, "connected": { "type": "boolean", "description": "パートナーがつながっているか。false は体だけがある" } }, "required": ["who", "connected"] }, "description": "部屋にある、もう一人の体（§8.4、宣言つき任意の others）。見えているかではない" },
+          "my_words_delivery": { "type": "array", "minItems": 1, "items": { "type": "object", "properties": { "who": { "$ref": "#/$defs/who" }, "delivery": { "$ref": "#/$defs/delivery" }, "ago_ms": { "type": "integer", "minimum": 0, "description": "言ってからの時間（ミリ秒）" } }, "required": ["who", "delivery", "ago_ms"] }, "description": "自分が言って、もう一人がまだ何も言っていないもの（§8.4、宣言つき任意の others）" },
+          "room": { "$ref": "#/$defs/room" }
         },
         "description": "体の状態と場の現在形（§12）。段つき：既定は概要、state_request の detail で詳しい段。開始の報告（配送箱の最初の state）では、体が出せる宣言つき任意の組を options に、質感の由来を texture_origin に、知覚のチャンネルの宣言を perception_channels に載せる（§6.5・§13.2）"
       }
@@ -296,8 +369,14 @@
     {
       "if": { "properties": { "type": { "const": "notice" } }, "required": ["type"] },
       "then": {
-        "properties": { "topic": { "type": "string", "minLength": 1, "description": "control／session_terms／intent／disclosure／rest など。知らない topic にも seq の ack を返す" } },
+        "properties": { "topic": { "type": "string", "minLength": 1, "description": "control／session_terms／intent／disclosure／rest、v0.4 案で heard_other／other_presence／my_words_delivery／room など。知らない topic にも seq の ack を返す" } },
         "required": ["seq", "topic"],
+        "allOf": [
+          { "if": { "properties": { "topic": { "const": "heard_other" } }, "required": ["topic"] }, "then": { "properties": { "body": { "$ref": "#/$defs/heard_other" } }, "required": ["body"] } },
+          { "if": { "properties": { "topic": { "const": "other_presence" } }, "required": ["topic"] }, "then": { "properties": { "body": { "$ref": "#/$defs/other_presence" } }, "required": ["body"] } },
+          { "if": { "properties": { "topic": { "const": "my_words_delivery" } }, "required": ["topic"] }, "then": { "properties": { "body": { "$ref": "#/$defs/words_delivered" } }, "required": ["body"] } },
+          { "if": { "properties": { "topic": { "const": "room" } }, "required": ["topic"] }, "then": { "properties": { "body": { "$ref": "#/$defs/room_event" } }, "required": ["body"] } }
+        ],
         "description": "そのほかの知らせ（§6.1）"
       }
     },

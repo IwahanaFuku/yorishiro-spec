@@ -1,5 +1,5 @@
 {
-  "spec": "0.3",
+  "spec": "0.4",
   "type": "apply_result",
   "ref": "e-0022",
   "applied": {"arousal": 0.9, "valence": 0, "approach": 0.2, "avoid": 0.3, "agency": 0, "decay_ms": 0},
