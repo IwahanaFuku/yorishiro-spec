@@ -1,0 +1,1 @@
+{"spec": "0.4", "type": "state", "ref": "q-5", "room": {"name": "リビング", "about": "日当たりのよい居間", "things": [{"name": "ソファ", "where": "front_right", "nearness": "near", "about": "二人で座れる", "seats": [{"ref": "sofa_l", "occupied_by_other": false}]}, {"name": "窓", "where": "front", "nearness": "apart"}], "more": 2}}
